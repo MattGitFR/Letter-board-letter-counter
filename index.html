@@ -14,10 +14,6 @@
       text-align: center;
     }
 
-    h1 {
-      margin-bottom: 10px;
-    }
-
     textarea {
       width: 90%;
       max-width: 600px;
@@ -31,11 +27,6 @@
 
     .controls {
       margin-bottom: 20px;
-    }
-
-    label {
-      font-size: 18px;
-      cursor: pointer;
     }
 
     .output {
@@ -56,7 +47,7 @@
 
     .letters {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(50px, 1fr));
       gap: 8px;
     }
 
@@ -65,13 +56,14 @@
       padding: 8px;
       border-radius: 6px;
       text-align: center;
+      font-size: 14px;
     }
   </style>
 </head>
 <body>
 
   <h1>Letter Board Counter</h1>
-  <p>Type your text below 👇</p>
+  <p>Counts all characters except spaces, slashes, and numbers</p>
 
   <textarea id="inputText" placeholder="Enter your phrase..."></textarea>
 
@@ -84,11 +76,11 @@
 
   <div class="output">
     <div class="big-number">
-      Total Letters Needed: <span id="totalLetters">0</span>
+      Total Characters Needed: <span id="totalLetters">0</span>
     </div>
 
     <div>
-      <strong>Letter Breakdown:</strong>
+      <strong>Character Breakdown:</strong>
       <div class="letters" id="letterBreakdown"></div>
     </div>
   </div>
@@ -99,17 +91,24 @@
     const breakdown = document.getElementById("letterBreakdown");
     const doubleToggle = document.getElementById("doubleToggle");
 
-    function countLetters() {
-      let text = input.value.toUpperCase();
+    function countCharacters() {
+      let text = input.value;
 
       let counts = {};
       let total = 0;
 
       for (let char of text) {
-        if (char >= 'A' && char <= 'Z') {
-          counts[char] = (counts[char] || 0) + 1;
-          total++;
-        }
+        // Skip spaces
+        if (char === " ") continue;
+
+        // Skip slashes
+        if (char === "/" || char === "\\") continue;
+
+        // Skip numbers
+        if (char >= '0' && char <= '9') continue;
+
+        counts[char] = (counts[char] || 0) + 1;
+        total++;
       }
 
       if (doubleToggle.checked) {
@@ -123,16 +122,16 @@
 
       breakdown.innerHTML = "";
 
-      Object.keys(counts).sort().forEach(letter => {
+      Object.keys(counts).sort().forEach(char => {
         const div = document.createElement("div");
         div.className = "letter-box";
-        div.textContent = `${letter}: ${counts[letter]}`;
+        div.textContent = `${char}: ${counts[char]}`;
         breakdown.appendChild(div);
       });
     }
 
-    input.addEventListener("input", countLetters);
-    doubleToggle.addEventListener("change", countLetters);
+    input.addEventListener("input", countCharacters);
+    doubleToggle.addEventListener("change", countCharacters);
   </script>
 
 </body>
