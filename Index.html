@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Letter Board Counter</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #0f172a;
+      color: white;
+      margin: 0;
+      padding: 20px;
+      text-align: center;
+    }
+
+    h1 {
+      margin-bottom: 10px;
+    }
+
+    textarea {
+      width: 90%;
+      max-width: 600px;
+      height: 150px;
+      padding: 10px;
+      border-radius: 10px;
+      border: none;
+      font-size: 16px;
+      margin-bottom: 15px;
+    }
+
+    .controls {
+      margin-bottom: 20px;
+    }
+
+    label {
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .output {
+      background: #1e293b;
+      padding: 15px;
+      border-radius: 12px;
+      display: inline-block;
+      text-align: left;
+      max-width: 600px;
+      width: 90%;
+    }
+
+    .big-number {
+      font-size: 28px;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+
+    .letters {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+      gap: 8px;
+    }
+
+    .letter-box {
+      background: #334155;
+      padding: 8px;
+      border-radius: 6px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Letter Board Counter</h1>
+  <p>Type your text below 👇</p>
+
+  <textarea id="inputText" placeholder="Enter your phrase..."></textarea>
+
+  <div class="controls">
+    <label>
+      <input type="checkbox" id="doubleToggle">
+      Double for 2-sided board
+    </label>
+  </div>
+
+  <div class="output">
+    <div class="big-number">
+      Total Letters Needed: <span id="totalLetters">0</span>
+    </div>
+
+    <div>
+      <strong>Letter Breakdown:</strong>
+      <div class="letters" id="letterBreakdown"></div>
+    </div>
+  </div>
+
+  <script>
+    const input = document.getElementById("inputText");
+    const totalDisplay = document.getElementById("totalLetters");
+    const breakdown = document.getElementById("letterBreakdown");
+    const doubleToggle = document.getElementById("doubleToggle");
+
+    function countLetters() {
+      let text = input.value.toUpperCase();
+
+      let counts = {};
+      let total = 0;
+
+      for (let char of text) {
+        if (char >= 'A' && char <= 'Z') {
+          counts[char] = (counts[char] || 0) + 1;
+          total++;
+        }
+      }
+
+      if (doubleToggle.checked) {
+        total *= 2;
+        for (let key in counts) {
+          counts[key] *= 2;
+        }
+      }
+
+      totalDisplay.textContent = total;
+
+      breakdown.innerHTML = "";
+
+      Object.keys(counts).sort().forEach(letter => {
+        const div = document.createElement("div");
+        div.className = "letter-box";
+        div.textContent = `${letter}: ${counts[letter]}`;
+        breakdown.appendChild(div);
+      });
+    }
+
+    input.addEventListener("input", countLetters);
+    doubleToggle.addEventListener("change", countLetters);
+  </script>
+
+</body>
+</html>
