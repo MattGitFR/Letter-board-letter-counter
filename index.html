@@ -1,138 +1,160 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>Letter Board Counter</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      background: #0f172a;
-      color: white;
-      margin: 0;
-      padding: 20px;
-      text-align: center;
-    }
+<meta charset="UTF-8">
+<title>Letter Board Manager</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    textarea {
-      width: 90%;
-      max-width: 600px;
-      height: 150px;
-      padding: 10px;
-      border-radius: 10px;
-      border: none;
-      font-size: 16px;
-      margin-bottom: 15px;
-    }
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #0f172a;
+  color: white;
+  margin: 0;
+  padding: 20px;
+  text-align: center;
+}
 
-    .controls {
-      margin-bottom: 20px;
-    }
+textarea {
+  width: 90%;
+  max-width: 600px;
+  height: 120px;
+  padding: 10px;
+  border-radius: 10px;
+  border: none;
+  font-size: 16px;
+  margin-bottom: 15px;
+}
 
-    .output {
-      background: #1e293b;
-      padding: 15px;
-      border-radius: 12px;
-      display: inline-block;
-      text-align: left;
-      max-width: 600px;
-      width: 90%;
-    }
+.section {
+  margin-bottom: 25px;
+}
 
-    .big-number {
-      font-size: 28px;
-      font-weight: bold;
-      margin-bottom: 10px;
-    }
+.output {
+  background: #1e293b;
+  padding: 15px;
+  border-radius: 12px;
+  margin-top: 15px;
+}
 
-    .letters {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(50px, 1fr));
-      gap: 8px;
-    }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+  gap: 8px;
+}
 
-    .letter-box {
-      background: #334155;
-      padding: 8px;
-      border-radius: 6px;
-      text-align: center;
-      font-size: 14px;
-    }
-  </style>
+.box {
+  padding: 8px;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+.keep { background: #16a34a; }
+.remove { background: #dc2626; }
+.add { background: #2563eb; }
+
+h2 {
+  margin-bottom: 5px;
+}
+</style>
 </head>
+
 <body>
 
-  <h1>Letter Board Counter</h1>
-  <p>Counts all characters except spaces, slashes, and numbers</p>
+<h1>Letter Board Manager</h1>
 
-  <textarea id="inputText" placeholder="Enter your phrase..."></textarea>
+<div class="section">
+  <h2>Current Board Letters</h2>
+  <textarea id="currentBoard" placeholder="Type what's currently on your board..."></textarea>
+</div>
 
-  <div class="controls">
-    <label>
-      <input type="checkbox" id="doubleToggle">
-      Double for 2-sided board
-    </label>
-  </div>
+<div class="section">
+  <h2>New Message</h2>
+  <textarea id="newMessage" placeholder="Type your new message..."></textarea>
+</div>
 
-  <div class="output">
-    <div class="big-number">
-      Total Characters Needed: <span id="totalLetters">0</span>
-    </div>
+<div class="output">
+  <h2>KEEP</h2>
+  <div id="keep" class="grid"></div>
 
-    <div>
-      <strong>Character Breakdown:</strong>
-      <div class="letters" id="letterBreakdown"></div>
-    </div>
-  </div>
+  <h2>REMOVE</h2>
+  <div id="remove" class="grid"></div>
 
-  <script>
-    const input = document.getElementById("inputText");
-    const totalDisplay = document.getElementById("totalLetters");
-    const breakdown = document.getElementById("letterBreakdown");
-    const doubleToggle = document.getElementById("doubleToggle");
+  <h2>ADD</h2>
+  <div id="add" class="grid"></div>
+</div>
 
-    function countCharacters() {
-      let text = input.value;
+<script>
+const currentInput = document.getElementById("currentBoard");
+const newInput = document.getElementById("newMessage");
 
-      let counts = {};
-      let total = 0;
+const keepDiv = document.getElementById("keep");
+const removeDiv = document.getElementById("remove");
+const addDiv = document.getElementById("add");
 
-      for (let char of text) {
-        // Skip spaces
-        if (char === " ") continue;
+function cleanText(text) {
+  let result = [];
+  for (let char of text) {
+    if (char === " ") continue;
+    if (char === "/" || char === "\\") continue;
+    if (char >= '0' && char <= '9') continue;
+    result.push(char);
+  }
+  return result;
+}
 
-        // Skip slashes
-        if (char === "/" || char === "\\") continue;
+function count(arr) {
+  let map = {};
+  arr.forEach(c => map[c] = (map[c] || 0) + 1);
+  return map;
+}
 
-        // Skip numbers
-        if (char >= '0' && char <= '9') continue;
+function render(div, data, className) {
+  div.innerHTML = "";
+  Object.keys(data).sort().forEach(char => {
+    let el = document.createElement("div");
+    el.className = "box " + className;
+    el.textContent = `${char}: ${data[char]}`;
+    div.appendChild(el);
+  });
+}
 
-        counts[char] = (counts[char] || 0) + 1;
-        total++;
-      }
+function update() {
+  let current = count(cleanText(currentInput.value));
+  let target = count(cleanText(newInput.value));
 
-      if (doubleToggle.checked) {
-        total *= 2;
-        for (let key in counts) {
-          counts[key] *= 2;
-        }
-      }
+  let keep = {};
+  let remove = {};
+  let add = {};
 
-      totalDisplay.textContent = total;
+  // Compare
+  let allChars = new Set([...Object.keys(current), ...Object.keys(target)]);
 
-      breakdown.innerHTML = "";
+  allChars.forEach(char => {
+    let have = current[char] || 0;
+    let need = target[char] || 0;
 
-      Object.keys(counts).sort().forEach(char => {
-        const div = document.createElement("div");
-        div.className = "letter-box";
-        div.textContent = `${char}: ${counts[char]}`;
-        breakdown.appendChild(div);
-      });
+    if (have > 0 && need > 0) {
+      keep[char] = Math.min(have, need);
     }
 
-    input.addEventListener("input", countCharacters);
-    doubleToggle.addEventListener("change", countCharacters);
-  </script>
+    if (have > need) {
+      remove[char] = have - need;
+    }
+
+    if (need > have) {
+      add[char] = need - have;
+    }
+  });
+
+  render(keepDiv, keep, "keep");
+  render(removeDiv, remove, "remove");
+  render(addDiv, add, "add");
+}
+
+currentInput.addEventListener("input", update);
+newInput.addEventListener("input", update);
+</script>
 
 </body>
 </html>
